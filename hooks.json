@@ -1,0 +1,42 @@
+{
+  "taskify": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "taskify hook SessionStart",
+        "timeout": 10
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "taskify hook PreToolUse",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "taskify hook PostToolUse",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "taskify hook Stop",
+        "timeout": 10
+      }
+    ]
+  }
+}

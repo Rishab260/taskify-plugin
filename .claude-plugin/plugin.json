@@ -1,0 +1,17 @@
+{
+  "name": "taskify",
+  "description": "DuckDB-backed task tracking, multi-agent coordination, governance rules, and local web UI for Claude Code and Antigravity.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Rishab"
+  },
+  "license": "MIT",
+  "keywords": [
+    "taskify",
+    "duckdb",
+    "tasks",
+    "planning",
+    "mcp",
+    "multi-agent"
+  ]
+}

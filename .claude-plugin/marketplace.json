@@ -1,0 +1,14 @@
+{
+  "name": "taskify",
+  "description": "DuckDB-backed task tracking and multi-agent coordination for Claude Code.",
+  "owner": {
+    "name": "Rishab"
+  },
+  "plugins": [
+    {
+      "name": "taskify",
+      "source": "./",
+      "description": "DuckDB-backed task tracking, multi-agent coordination, governance rules, and local web UI."
+    }
+  ]
+}

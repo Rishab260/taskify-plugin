@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "taskify": {
+      "command": "taskify",
+      "args": ["mcp"]
+    }
+  }
+}

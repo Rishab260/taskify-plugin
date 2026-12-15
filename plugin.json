@@ -1,0 +1,7 @@
+{
+  "name": "taskify",
+  "displayName": "Taskify",
+  "version": "0.1.0",
+  "description": "DuckDB-backed task tracking, multi-agent coordination, governance rules, and local web UI for Antigravity and Claude Code.",
+  "author": "Rishab"
+}

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taskify — Project Control Center</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">◆</span>
+          <div>
+            <h1>Taskify</h1>
+            <div id="project-root" class="project-root">Loading project...</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="status-pills" class="status-pills" aria-label="Project Summary">
+        <span class="pill">Active Plans: <strong id="count-active-plans">0</strong></span>
+        <span class="pill">In Progress: <strong id="count-in-progress">0</strong></span>
+        <span class="pill">Pending: <strong id="count-pending">0</strong></span>
+        <span class="pill warn">Blocked: <strong id="count-blocked">0</strong></span>
+        <span class="pill accent">Open Decisions: <strong id="count-decisions">0</strong></span>
+        <span class="pill">Sessions: <strong id="count-sessions">0</strong></span>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="toggle-chip" title="Automatically refresh active tab every 15s">
+          <input type="checkbox" id="auto-refresh-toggle">
+          <span>Auto-refresh</span>
+        </label>
+        <button id="refresh-btn" class="btn btn-secondary btn-sm" type="button">Refresh</button>
+        <button id="theme-toggle" class="btn btn-secondary btn-sm" type="button" title="Toggle light/dark theme">Theme</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Taskify Sections">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="plans">Plans &amp; Todos</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="reports">Reports &amp; Artifacts</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="decisions">Decisions &amp; Questions</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="rules">Agent Rules</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="activity">Activity &amp; Audits</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="sql">SQL Explorer</button>
+    </nav>
+
+    <main class="main-content">
+      <!-- TAB 1: PLANS & TODOS -->
+      <section id="tab-plans" class="tab-panel active">
+        <div class="toolbar">
+          <div class="filters">
+            <label class="field-inline">
+              <span>Plan</span>
+              <select id="filter-todo-plan">
+                <option value="">All Plans</option>
+              </select>
+            </label>
+            <label class="field-inline">
+              <span>Plan Status</span>
+              <select id="filter-plan-status">
+                <option value="">All</option>
+                <option value="draft">draft</option>
+                <option value="active">active</option>
+                <option value="paused">paused</option>
+                <option value="completed">completed</option>
+                <option value="archived">archived</option>
+                <option value="cancelled">cancelled</option>
+              </select>
+            </label>
+            <label class="field-inline">
+              <span>Todo Status</span>
+              <select id="filter-todo-status">
+                <option value="">All</option>
+                <option value="pending">pending</option>
+                <option value="in_progress">in_progress</option>
+                <option value="blocked">blocked</option>
+                <option value="completed">completed</option>
+                <option value="skipped">skipped</option>
+                <option value="failed">failed</option>
+              </select>
+            </label>
+          </div>
+          <div class="actions-group">
+            <button id="expire-claims-btn" class="btn btn-secondary" type="button">Expire Stale Claims</button>
+            <button id="new-plan-btn" class="btn btn-primary" type="button">+ New Plan</button>
+            <button id="new-todo-btn" class="btn btn-primary" type="button">+ New Todo</button>
+          </div>
+        </div>
+
+        <div class="split-layout">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Plans</h2>
+              <span id="plans-count-label" class="muted">0 plans</span>
+            </div>
+            <div id="plans-list" class="card-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Todos &amp; Subtasks</h2>
+              <span id="todos-count-label" class="muted">0 todos</span>
+            </div>
+            <div id="todos-tree" class="todo-tree"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: REPORTS & ARTIFACTS -->
+      <section id="tab-reports" class="tab-panel">
+        <div class="toolbar">
+          <div class="filters">
+            <label class="field-inline">
+              <span>Plan</span>
+              <select id="filter-report-plan">
+                <option value="">All Plans</option>
+              </select>
+            </label>
+            <label class="field-inline">
+              <span>Report Type</span>
+              <select id="filter-report-type">
+                <option value="">All</option>
+                <option value="completion">completion</option>
+                <option value="verification">verification</option>
+                <option value="handoff">handoff</option>
+                <option value="incident">incident</option>
+                <option value="progress">progress</option>
+              </select>
+            </label>
+            <label class="field-inline">
+              <span>Outcome</span>
+              <select id="filter-report-outcome">
+                <option value="">All</option>
+                <option value="passed">passed</option>
+                <option value="failed">failed</option>
+                <option value="partial">partial</option>
+                <option value="info">info</option>
+              </select>
+            </label>
+            <label class="field-inline">
+              <span>Artifact Type</span>
+              <select id="filter-artifact-type">
+                <option value="">All</option>
+                <option value="file">file</option>
+                <option value="commit">commit</option>
+                <option value="diff">diff</option>
+                <option value="log">log</option>
+                <option value="url">url</option>
+                <option value="output">output</option>
+              </select>
+            </label>
+          </div>
+          <div class="actions-group">
+            <button id="new-report-btn" class="btn btn-primary" type="button">+ New Report</button>
+            <button id="new-artifact-btn" class="btn btn-secondary" type="button">+ Attach Artifact</button>
+          </div>
+        </div>
+
+        <div class="split-layout">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Reports</h2>
+              <span id="reports-count-label" class="muted">0 reports</span>
+            </div>
+            <div id="reports-list" class="card-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Artifacts</h2>
+              <span id="artifacts-count-label" class="muted">0 artifacts</span>
+            </div>
+            <div id="artifacts-list" class="card-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DECISIONS & QUESTIONS -->
+      <section id="tab-decisions" class="tab-panel">
+        <div class="toolbar">
+          <div class="filters">
+            <label class="field-inline">
+              <span>Status</span>
+              <select id="filter-decision-status">
+                <option value="open" selected>open</option>
+                <option value="resolved">resolved</option>
+                <option value="superseded">superseded</option>
+                <option value="">All</option>
+              </select>
+            </label>
+            <label class="field-inline">
+              <span>Kind</span>
+              <select id="filter-decision-kind">
+                <option value="">All</option>
+                <option value="decision">decision</option>
+                <option value="finding">finding</option>
+                <option value="open_question">open_question</option>
+                <option value="blocker">blocker</option>
+              </select>
+            </label>
+            <label class="field-inline">
+              <span>Plan</span>
+              <select id="filter-decision-plan">
+                <option value="">All Plans</option>
+              </select>
+            </label>
+          </div>
+          <div class="actions-group">
+            <button id="new-decision-btn" class="btn btn-primary" type="button">+ New Decision / Question</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Decisions, Findings &amp; Open Questions</h2>
+            <span id="decisions-count-label" class="muted">0 items</span>
+          </div>
+          <div id="decisions-list" class="card-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: AGENT RULES -->
+      <section id="tab-rules" class="tab-panel">
+        <div class="toolbar">
+          <div class="filters">
+            <label class="field-inline">
+              <span>Scope</span>
+              <select id="filter-rule-scope">
+                <option value="">All</option>
+                <option value="project">project</option>
+                <option value="path">path</option>
+                <option value="phase">phase</option>
+                <option value="tool">tool</option>
+              </select>
+            </label>
+            <label class="field-inline">
+              <span>Enabled</span>
+              <select id="filter-rule-enabled">
+                <option value="">All</option>
+                <option value="true">Enabled only</option>
+                <option value="false">Disabled only</option>
+              </select>
+            </label>
+          </div>
+          <div class="actions-group">
+            <button id="new-rule-btn" class="btn btn-primary" type="button">+ New Rule</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Agent Rules</h2>
+            <span id="rules-count-label" class="muted">0 rules</span>
+          </div>
+          <div id="rules-list" class="card-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: ACTIVITY & AUDITS -->
+      <section id="tab-activity" class="tab-panel">
+        <div class="toolbar">
+          <div class="filters">
+            <label class="field-inline">
+              <span>Entity Type</span>
+              <select id="filter-activity-entity">
+                <option value="">All</option>
+                <option value="plan">plan</option>
+                <option value="todo">todo</option>
+                <option value="report">report</option>
+                <option value="decision">decision</option>
+                <option value="artifact">artifact</option>
+                <option value="rule">rule</option>
+                <option value="session">session</option>
+              </select>
+            </label>
+            <label class="field-inline">
+              <span>Audit Decision</span>
+              <select id="filter-audit-decision">
+                <option value="">All</option>
+                <option value="pending">pending</option>
+                <option value="granted">granted</option>
+                <option value="denied">denied</option>
+                <option value="auto_approved">auto_approved</option>
+              </select>
+            </label>
+          </div>
+          <div class="actions-group">
+            <span class="muted">Sessions &amp; full mutation/permission timeline</span>
+          </div>
+        </div>
+
+        <div class="panel sessions-strip">
+          <div class="panel-header">
+            <h2>Recent Sessions</h2>
+            <span id="sessions-count-label" class="muted">0 sessions</span>
+          </div>
+          <div id="sessions-list" class="chip-grid"></div>
+        </div>
+
+        <div class="split-layout">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Activity Logs</h2>
+              <span id="activity-count-label" class="muted">0 events</span>
+            </div>
+            <div id="activity-list" class="timeline-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Permission Audits</h2>
+              <span id="audits-count-label" class="muted">0 audits</span>
+            </div>
+            <div id="audits-list" class="timeline-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: SQL EXPLORER -->
+      <section id="tab-sql" class="tab-panel">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>DuckDB SQL Explorer</h2>
+            <span class="badge badge-info">read_only: true enforced</span>
+          </div>
+
+          <div class="sql-presets">
+            <span class="muted">Quick tables:</span>
+            <button class="chip-btn" type="button" data-sql="SELECT id, title, status, priority, updated_at FROM plans ORDER BY updated_at DESC LIMIT 50">plans</button>
+            <button class="chip-btn" type="button" data-sql="SELECT id, plan_id, parent_id, title, status, priority, claimed_by_session_id FROM todos ORDER BY sort_order, created_at LIMIT 100">todos</button>
+            <button class="chip-btn" type="button" data-sql="SELECT * FROM todo_dependencies LIMIT 100">todo_dependencies</button>
+            <button class="chip-btn" type="button" data-sql="SELECT id, report_type, title, outcome, created_at FROM reports ORDER BY created_at DESC LIMIT 50">reports</button>
+            <button class="chip-btn" type="button" data-sql="SELECT id, kind, title, status, resolution, created_at FROM decisions ORDER BY created_at DESC LIMIT 50">decisions</button>
+            <button class="chip-btn" type="button" data-sql="SELECT id, name, scope, scope_pattern, priority, enabled FROM agent_rules ORDER BY priority DESC">agent_rules</button>
+            <button class="chip-btn" type="button" data-sql="SELECT id, host, agent_role, status, started_at, last_seen_at FROM sessions ORDER BY last_seen_at DESC LIMIT 50">sessions</button>
+            <button class="chip-btn" type="button" data-sql="SELECT id, session_id, entity_type, entity_id, action, actor, created_at FROM activity_logs ORDER BY created_at DESC LIMIT 50">activity_logs</button>
+            <button class="chip-btn" type="button" data-sql="SELECT id, session_id, tool_name, decision, target, created_at FROM permission_audits ORDER BY created_at DESC LIMIT 50">permission_audits</button>
+          </div>
+
+          <form id="sql-form" class="sql-form">
+            <textarea id="sql-input" rows="5" spellcheck="false" placeholder="SELECT * FROM plans ORDER BY created_at DESC LIMIT 25;">SELECT id, title, status, priority, updated_at FROM plans ORDER BY updated_at DESC LIMIT 50;</textarea>
+            <div class="sql-actions">
+              <span class="muted">Tip: Press Ctrl+Enter (or Cmd+Enter) to run.</span>
+              <button type="submit" class="btn btn-primary">Run Query</button>
+            </div>
+          </form>
+
+          <div id="sql-error" class="alert alert-error hidden"></div>
+          <div id="sql-meta" class="muted sql-meta"></div>
+          <div id="sql-results" class="table-wrap"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button id="modal-close" class="btn-icon" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="modal-form" class="modal-body"></form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
